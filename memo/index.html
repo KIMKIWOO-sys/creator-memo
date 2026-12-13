@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>메모장</title>
+<meta name="description" content="한지에 적듯이 쓰고, 쓴 글을 그대로 프롬프터 카메라로 넘겨 바로 찍는 메모장.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="메모장">
+<meta name="theme-color" content="#f2e8db">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap">
+<style>
+:root{
+  --bg:#f2e8db;--paper:#fcf7ee;--ink:#3d2f26;--soft:#9a8370;--line:rgba(176,112,84,.22);
+  --clay:#b5694d;--tan:#bb8a5e;--tan-d:#a37347;--edge:rgba(150,110,80,.28);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+  --fs:21px;--lh:44px;--hand:"Gowun Batang","Apple SD Gothic Neo",serif;
+  --ui:"Gowun Batang","Apple SD Gothic Neo",serif;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;font:16px/1.5 var(--ui);color:var(--ink);touch-action:manipulation}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* 바탕: 차분한 베이지 */
+#desk{position:absolute;left:0;right:0;top:0;height:var(--vh,100dvh);display:flex;flex-direction:column;
+  padding:calc(var(--st) + 10px) calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px);
+  background:radial-gradient(80% 40% at 0% 0%,#f8e6d8,transparent 70%),radial-gradient(70% 40% at 100% 100%,#ead9c5,transparent 70%),var(--bg)}
+#top{display:flex;align-items:center;gap:6px;padding:2px 0 12px}
+#top .sp{flex:1}
+.tag{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,252,245,.55);color:#6f5645;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.tag:active{background:rgba(187,138,94,.18)}
+
+/* 한지 */
+#paperwrap{position:relative;flex:1;min-height:0;display:flex}
+#paper{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;width:100%;margin:0 auto;
+  padding:22px 22px 14px 24px;border-radius:10px;background-color:var(--paper);background-image:var(--tex-hanji);background-size:420px 420px;
+  box-shadow:0 0 0 1px rgba(176,140,105,.22),0 1px 2px rgba(120,80,50,.12),0 14px 34px rgba(150,105,70,.2)}
+#date{font-size:13.5px;color:var(--soft);letter-spacing:.08em;padding:0 2px 10px;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+#saved{opacity:0;transition:opacity .4s;color:var(--clay);letter-spacing:.02em}
+#saved.show{opacity:1}
+#ta{flex:1;min-height:0;width:100%;display:block;margin-top:4px;padding:0 2px 12px;border:0;outline:0;resize:none;background:transparent;
+  font-family:var(--hand);font-size:var(--fs);line-height:var(--lh);color:var(--ink);caret-color:var(--clay);
+  background-image:linear-gradient(transparent calc(var(--lh) - 1px),var(--line) calc(var(--lh) - 1px));background-size:100% var(--lh);background-attachment:local;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
+#ta::placeholder{color:rgba(154,131,112,.6)}
+#foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px}
+#stat{font-size:13px;color:var(--soft);line-height:1.5}
+#say{color:var(--clay);font-size:13px}
+
+/* 바로 찍기: 박음질한 가죽 라벨 */
+#go{position:relative;flex:none;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border:0;border-radius:12px;color:#fff6e8;font-weight:700;font-size:17px;letter-spacing:.06em;
+  background:linear-gradient(#c4946a,var(--tan));box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 2px 0 var(--tan-d),0 8px 16px rgba(150,100,60,.28);text-shadow:0 1px 0 rgba(110,70,35,.35)}
+#go::before{content:"";position:absolute;inset:4px;border:1px dashed rgba(255,244,226,.6);border-radius:9px;pointer-events:none}
+#go svg{width:24px;height:24px;flex:none}
+#go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 0 0 var(--tan-d),0 3px 8px rgba(150,100,60,.25)}
+#go.press{animation:pop .42s ease}
+#go.no{animation:no .3s}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(.93) translateY(2px)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* 글 목록 · 꾸미기 */
+.veil{position:absolute;inset:0;background:rgba(70,45,28,.32);opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.veil.show{opacity:1;pointer-events:auto}
+#drawer{position:absolute;top:0;bottom:0;left:0;width:min(86%,380px);z-index:6;transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column;gap:12px;
+  padding:calc(var(--st) + 16px) 14px calc(var(--sb) + 14px) calc(var(--sl) + 14px);background:var(--bg);box-shadow:8px 0 30px rgba(110,70,40,.28)}
+#drawer.show{transform:none}
+#drawer h2,#deco h2{margin:0;font-weight:700;font-size:18px;letter-spacing:.04em;color:#5c4536;display:flex;justify-content:space-between;align-items:center}
+#list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 2px 8px}
+.slip{position:relative;text-align:left;border:0;border-radius:8px;padding:12px 14px 11px;background-color:var(--paper);background-image:var(--tex-hanji);background-size:420px 420px;box-shadow:0 0 0 1px rgba(176,140,105,.22),0 3px 10px rgba(150,105,70,.14);display:flex;flex-direction:column;gap:3px;width:100%}
+.slip.cur{box-shadow:0 0 0 1.5px var(--clay),0 3px 10px rgba(150,105,70,.14)}
+.slip b{font-family:var(--hand);font-weight:400;font-size:17px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:58px}
+.slip span{font-size:12px;color:var(--soft)}
+.slip i{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;color:var(--soft);border:1px solid var(--edge);border-radius:8px;padding:4px 9px}
+.slip i.sure{color:#fff;background:var(--clay);border-color:var(--clay)}
+#deco{position:absolute;left:0;right:0;bottom:0;z-index:6;transform:translateY(102%);transition:transform .28s ease;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;display:flex;flex-direction:column;gap:16px;
+  padding:20px calc(var(--sr) + 18px) calc(var(--sb) + 20px) calc(var(--sl) + 18px);background:var(--paper);box-shadow:0 -8px 30px rgba(110,70,40,.28)}
+#deco.show{transform:none}
+.it{display:flex;flex-direction:column;gap:7px}
+.it label{color:var(--soft);font-size:14px;letter-spacing:.04em}
+.seg{display:flex;gap:7px}
+.seg button{flex:1;min-height:48px;border-radius:10px;border:1px solid var(--edge);background:transparent;color:#6f5645;font-size:16px;padding:0 6px}
+.seg button.cur{background:var(--tan);border-color:var(--tan);color:#fff6e8}
+.note{font-size:12.5px;color:var(--soft);margin:0}
+@media (prefers-reduced-motion:reduce){#drawer,#deco,.veil{transition:none}#go.press,#go.no{animation:none}}
+</style>
+</head>
+<body>
+<div id="desk">
+  <header id="top">
+    <button class="tag" id="bList">글 목록</button>
+    <span class="sp"></span>
+    <button class="tag" id="bNew">새 종이</button>
+    <button class="tag" id="bDeco">꾸미기</button>
+  </header>
+  <div id="paperwrap">
+  <main id="paper">
+    <div id="date"><span id="day"></span><span id="saved">적어 두었어요</span></div>
+    <textarea id="ta" placeholder="오늘 하고 싶은 말을 일기 쓰듯 적어 보세요." spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div id="foot">
+      <div><div id="say"></div><div id="stat"></div></div>
+      <button id="go" aria-label="이 글을 프롬프터에 띄우고 카메라 켜기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8h3l1.6-2.4h5.8L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8z"/><circle cx="12" cy="13.2" r="3.3"/></svg>
+        바로 찍기
+      </button>
+    </div>
+  </main>
+  </div>
+</div>
+
+<div class="veil" id="veil"></div>
+
+<aside id="drawer" aria-label="글 목록">
+  <h2>글 목록 <button class="tag" id="bListX">닫기</button></h2>
+  <div id="list"></div>
+</aside>
+
+<section id="deco" aria-label="꾸미기">
+  <h2>꾸미기 <button class="tag" id="bDecoX">완료</button></h2>
+  <div class="it"><label>글씨체</label><div class="seg" id="font">
+    <button data-v="batang" style="font-family:'Gowun Batang',serif">감성 바탕</button>
+    <button data-v="pen" style="font-family:'Nanum Pen Script',serif;font-size:21px">손글씨</button>
+    <button data-v="round" style="font-family:'Gaegu',sans-serif;font-size:19px">동글 글씨</button>
+  </div></div>
+  <div class="it"><label>글씨 크기</label><div class="seg" id="size"><button data-v="s">작게</button><button data-v="m">보통</button><button data-v="l">크게</button></div></div>
+  <div class="it"><label>쓰는 소리</label><div class="seg" id="sound"><button data-v="1">사각사각 켜기</button><button data-v="0">끄기</button></div>
+    <p class="note">아이폰은 옆면의 무음 스위치가 켜져 있으면 소리가 나지 않아요.</p></div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const PROMPTER='../selfie-prompter/';   /* 같은 주소 안에 있어야 대본이 그대로 넘어간다 */
+
+/* ---------- 종이·가죽 질감 (그림 파일 없이 그려 넣음) ---------- */
+const uri=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+const R=document.documentElement.style;
+R.setProperty('--tex-hanji',uri(`<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'>
+<filter id='a' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.018 .11' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .72 0 0 0 0 .52 0 0 0 0 .34 .8 0 0 0 -.42'/></filter>
+<filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .8 0 0 0 0 .6 0 0 0 0 .45 .3 0 0 0 -.12'/></filter>
+<rect width='420' height='420' filter='url(#a)'/><rect width='420' height='420' filter='url(#c)'/></svg>`));
+
+/* ---------- 글 ---------- */
+let notes=LS.get('memo_notes',[]);if(!Array.isArray(notes))notes=[];
+let curId=LS.get('memo_cur',null);
+const S=Object.assign({font:'batang',size:'m',sound:'1'},LS.get('memo_set',{}));
+const ta=$('ta');
+const cur=()=>notes.find(n=>n.id===curId);
+function addNote(){const t=Date.now(),n={id:t,text:'',made:t,edit:t};notes.unshift(n);curId=n.id;return n}
+if(!cur()){if(notes.length)curId=notes[0].id;else addNote()}
+let saveOK=true,savedT=null;
+function save(){saveOK=LS.set('memo_notes',notes)&&LS.set('memo_cur',curId);
+  if(!saveOK){say('이 브라우저에서는 글이 저장되지 않아요. 사생활 보호 모드를 꺼 주세요.');return}
+  $('saved').classList.add('show');clearTimeout(savedT);savedT=setTimeout(()=>$('saved').classList.remove('show'),1200)}
+const DAYS='일월화수목금토';
+function dayText(t){const d=new Date(t);return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`}
+function shortText(t){const d=new Date(t),h=d.getHours();return `${d.getMonth()+1}월 ${d.getDate()}일 ${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`}
+function stat(){const n=ta.value.replace(/\s/g,'').length,sec=Math.round(n/5.5);
+  $('stat').textContent=n?`${n.toLocaleString()}자 · 읽으면 약 ${sec>=60?Math.floor(sec/60)+'분 ':''}${sec%60}초`:'적은 글은 이 기기에 바로 저장돼요.'}
+let sayT=null;
+function say(m){$('say').textContent=m;clearTimeout(sayT);sayT=setTimeout(()=>{$('say').textContent=''},3500)}
+function open(){const n=cur();ta.value=n.text;$('day').textContent=dayText(n.made);stat();ta.scrollTop=0}
+
+ta.addEventListener('input',e=>{
+  const n=cur();n.text=ta.value;n.edit=Date.now();save();stat();
+  if(S.sound==='1')scratch(e.inputType&&e.inputType.indexOf('delete')===0?'erase':'write');
+});
+
+/* ---------- 쓰는 소리 (녹음 파일 없이 그 자리에서 만든다) ---------- */
+let ac=null,noise=null,lastSnd=0;
+function audio(){
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();
+    const len=ac.sampleRate*2;noise=ac.createBuffer(1,len,ac.sampleRate);const d=noise.getChannelData(0);
+    let g=1;for(let i=0;i<len;i++){if(i%90===0)g=.35+Math.random()*.65;d[i]=(Math.random()*2-1)*g}   /* 종이결처럼 거친 알갱이 */
+  }
+  if(ac.state==='suspended')ac.resume();
+  return ac;
+}
+function scratch(kind){
+  const a=audio();if(!a||a.state!=='running')return;
+  const now=performance.now();if(now-lastSnd<38)return;lastSnd=now;
+  const t=a.currentTime,w=kind==='write',r=Math.random();
+  const dur=w?.06+r*.07:.12+r*.06,f=w?2400+r*2200:1100+r*500,vol=w?.16+r*.08:.1;
+  const s=a.createBufferSource();s.buffer=noise;s.playbackRate.value=.8+Math.random()*.5;
+  const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=w?.9:.6;bp.frequency.setValueAtTime(f,t);bp.frequency.linearRampToValueAtTime(f*(w?1.5:.8),t+dur);
+  const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;
+  const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(bp);bp.connect(hp);hp.connect(g);g.connect(a.destination);s.start(t,Math.random()*1.5,dur+.05);
+}
+function thud(){
+  const a=audio();if(!a||a.state!=='running')return;const t=a.currentTime;
+  [[520,0],[780,.09]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+d);o.frequency.exponentialRampToValueAtTime(f*1.25,t+d+.08);
+    g.gain.setValueAtTime(.0001,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.015);g.gain.exponentialRampToValueAtTime(.001,t+d+.16);o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+.2)});
+}
+['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(S.sound==='1')audio()},{passive:true}));
+
+/* ---------- 바로 찍기: 이 글을 프롬프터 대본으로 넣고 카메라 화면으로 ---------- */
+let going=false;
+$('go').onclick=()=>{
+  if(going)return;
+  const n=cur(),b=$('go');
+  if(!n.text.trim()){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');say('먼저 글을 적어 주세요.');ta.focus();return}
+  let scripts=LS.get('sp_scripts',null);if(!Array.isArray(scripts))scripts=[];
+  scripts=scripts.filter(s=>s&&s.id!==n.id);scripts.unshift({id:n.id,text:n.text});
+  if(!(LS.set('sp_scripts',scripts)&&LS.set('sp_cur',n.id))){say('글을 넘기지 못했어요. 브라우저 저장 공간이 막혀 있어요.');return}
+  going=true;ta.blur();b.classList.add('press');if(S.sound==='1')thud();
+  setTimeout(()=>{location.href=PROMPTER+'#memo'},430);
+};
+addEventListener('pageshow',()=>{going=false;$('go').classList.remove('press')});
+
+/* ---------- 글 목록 ---------- */
+function closeAll(){$('drawer').classList.remove('show');$('deco').classList.remove('show');$('veil').classList.remove('show')}
+function list(){
+  const L=$('list');L.innerHTML='';
+  notes.forEach(n=>{
+    const b=document.createElement('button');b.className='slip'+(n.id===curId?' cur':'');
+    const first=n.text.trim().split('\n')[0];
+    const ti=document.createElement('b');ti.textContent=first||'빈 종이';
+    const sub=document.createElement('span');sub.textContent=shortText(n.edit)+(n.text.trim()?` · ${n.text.replace(/\s/g,'').length}자`:'');
+    const del=document.createElement('i');del.textContent='버리기';
+    del.onclick=e=>{e.stopPropagation();
+      if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='한 번 더';setTimeout(()=>{del.classList.remove('sure');del.textContent='버리기'},2500);return}
+      notes=notes.filter(x=>x.id!==n.id);if(!notes.length)addNote();if(!cur())curId=notes[0].id;save();open();list()};
+    b.onclick=()=>{curId=n.id;save();open();closeAll()};
+    b.append(ti,sub,del);L.appendChild(b);
+  });
+}
+$('bList').onclick=()=>{list();$('drawer').classList.add('show');$('veil').classList.add('show')};
+$('bListX').onclick=closeAll;$('veil').onclick=closeAll;
+$('bNew').onclick=()=>{if(cur().text.trim())addNote();save();open();ta.focus()};
+
+/* ---------- 꾸미기 ---------- */
+const FONT={batang:['"Gowun Batang","Apple SD Gothic Neo",serif',.8],pen:['"Nanum Pen Script","Gowun Batang",serif',1.15],round:['"Gaegu","Gowun Batang",sans-serif',1.02]};
+if(!FONT[S.font])S.font='batang';
+const SIZE={s:22,m:26,l:32};
+function apply(){
+  const [fam,k]=FONT[S.font],fs=Math.round((SIZE[S.size]||26)*k),lh=Math.round((SIZE[S.size]||26)*1.75);
+  R.setProperty('--hand',fam);R.setProperty('--fs',fs+'px');R.setProperty('--lh',lh+'px');
+}
+['font','size','sound'].forEach(k=>{
+  const g=$(k),mark=()=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',b.dataset.v===S[k]));mark();
+  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;mark();LS.set('memo_set',S);apply();
+    if(k==='sound'&&S.sound==='1'){audio();setTimeout(()=>scratch('write'),60)}});
+});
+$('bDeco').onclick=()=>{$('deco').classList.add('show');$('veil').classList.add('show')};
+$('bDecoX').onclick=closeAll;
+
+/* 자판이 올라와도 종이와 도장이 가려지지 않게 */
+const vv=window.visualViewport;
+function fit(){if(!vv)return;R.setProperty('--vh',vv.height+'px');scrollTo(0,0)}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+
+apply();open();
+}
+</script>
+</body>
+</html>
