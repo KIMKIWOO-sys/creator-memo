@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>메모장</title>
-<meta name="description" content="한지에 적듯이 쓰고, 쓴 글을 그대로 프롬프터 카메라로 넘겨 바로 찍는 메모장.">
+<title>내크모 · 내향인 크리에이터의 모든것</title>
+<meta name="description" content="내향인 크리에이터의 모든것. 한지에 적듯이 쓰고, 쓴 글을 그대로 프롬프터 카메라로 넘겨 바로 찍어요.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="메모장">
+<meta name="apple-mobile-web-app-title" content="내크모">
 <meta name="theme-color" content="#f2e8db">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap">
@@ -83,6 +86,9 @@ button{cursor:pointer}
 .gh{margin:16px 2px 8px;font-size:14px;font-weight:700;color:#7d6350;letter-spacing:.03em}
 .rows{display:flex;flex-direction:column;gap:9px}
 .empty{margin:34px 10px;text-align:center;color:#7d6350;font-size:15px;line-height:1.8;word-break:keep-all}
+.logo{width:42px;height:42px;border-radius:10px;margin-right:4px}
+.brand{line-height:1.15}.brand small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;letter-spacing:0;color:#7d6350;white-space:nowrap}
+@media(max-width:350px){.brand small{display:none}.logo{flex:none}}
 .bar{flex:none;display:flex;align-items:center;gap:7px;padding-top:12px}
 .bar .tab{flex:1;min-height:52px;border-radius:12px;border:1px solid transparent;background:transparent;color:#7d6350;font-size:15.5px;white-space:nowrap}
 .bar .tab.cur{background:rgba(255,252,245,.75);border-color:var(--edge);color:#4a382c;font-weight:700}
@@ -159,7 +165,7 @@ button{cursor:pointer}
 
 <!-- 글 목록 -->
 <div class="view" id="vList" hidden>
-  <header class="top"><h1>글 목록</h1><span class="sp"></span><button class="tag" id="bCats">카테고리 편집</button></header>
+  <header class="top"><img class="logo" src="icon-192.png" alt=""><h1 class="brand">내크모<small>내향인 크리에이터의 모든것</small></h1><span class="sp"></span><button class="tag" id="bCats">카테고리 편집</button></header>
   <div class="col"><input class="field" id="q" type="search" placeholder="글에서 찾기" aria-label="글에서 찾기" autocomplete="off"></div>
   <nav id="cats" class="col" aria-label="카테고리"></nav>
   <div class="scroll"><div class="col" id="list"></div></div>
